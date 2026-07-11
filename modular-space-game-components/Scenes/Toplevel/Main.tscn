@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://b7grs55lrtnxh"]
+
+[ext_resource type="Script" uid="uid://bnxy5evlqrvan" path="res://Scenes/Toplevel/main.gd" id="1_tohh8"]
+[ext_resource type="Shader" uid="uid://cncol3kp0ml4r" path="res://Shader/System/BasicStarShader.gdshader" id="2_1tv65"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uu6xs"]
+shader = ExtResource("2_1tv65")
+
+[node name="Main" type="Node" unique_id=1034922728]
+script = ExtResource("1_tohh8")
+
+[node name="Node2D" type="Node2D" parent="." unique_id=665709690]
+
+[node name="ColorRect" type="ColorRect" parent="Node2D" unique_id=784824976]
+material = SubResource("ShaderMaterial_uu6xs")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_right = 40.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect2" type="ColorRect" parent="Node2D" unique_id=2135257629]
+material = SubResource("ShaderMaterial_uu6xs")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_right = 40.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+
+[node name="ColorRect3" type="ColorRect" parent="Node2D" unique_id=839847141]
+material = SubResource("ShaderMaterial_uu6xs")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_right = 40.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+
+[node name="Line2D" type="Line2D" parent="." unique_id=1446960901]
+width = 1.0
+
+[node name="Line2D2" type="Line2D" parent="." unique_id=1409793389]
+width = 1.0
+
+[node name="Line2D3" type="Line2D" parent="." unique_id=13352049]
+width = 1.0

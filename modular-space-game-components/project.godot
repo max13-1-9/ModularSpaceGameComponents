@@ -13,6 +13,11 @@ config_version=5
 config/name="ModularSpaceGameComponents"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
+[autoload]
+
+UtilityFunctions="*uid://bbp7n4a86ypro"
+Constants="*uid://bhhesv7ccrafv"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Orbit" format=3 uid="uid://dwolaahfaubjw"]
+
+[ext_resource type="Script" uid="uid://brusf4f62n6ly" path="res://BackendObjects/UtilityObjects/Orbit.gd" id="1_g5ko2"]
+
+[resource]
+script = ExtResource("1_g5ko2")
+semi_major_axis = 0.655
+eccentricity = 0.675
+longitude_of_ascending_node = 0.43
+mean_anomaly_at_epoch = 0.35
+orbital_period = 0.28
+metadata/_custom_type_script = "uid://brusf4f62n6ly"
