@@ -10,6 +10,7 @@ shader = ExtResource("2_1tv65")
 script = ExtResource("1_tohh8")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=665709690]
+visible = false
 
 [node name="ColorRect" type="ColorRect" parent="Node2D" unique_id=784824976]
 material = SubResource("ShaderMaterial_uu6xs")
@@ -50,10 +51,16 @@ grow_vertical = 2
 pivot_offset_ratio = Vector2(0.5, 0.5)
 
 [node name="Line2D" type="Line2D" parent="." unique_id=1446960901]
+visible = false
 width = 1.0
 
 [node name="Line2D2" type="Line2D" parent="." unique_id=1409793389]
+visible = false
 width = 1.0
 
 [node name="Line2D3" type="Line2D" parent="." unique_id=13352049]
+visible = false
 width = 1.0
+
+[node name="SystemObjects" type="Node2D" parent="." unique_id=996487053]
+position = Vector2(400, 200)

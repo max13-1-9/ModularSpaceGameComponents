@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.6", "GL Compatibility")
 
 UtilityFunctions="*uid://bbp7n4a86ypro"
 Constants="*uid://bhhesv7ccrafv"
+Generators="*uid://raqmf6aj7qp7"
 
 [physics]
 

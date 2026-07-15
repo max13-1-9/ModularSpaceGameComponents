@@ -1,39 +1,35 @@
 extends Node
 
-var st:= StarGenerator.new()
-
-var starcenter :Dictionary[String,Array] = {}
+var system :StarSystem
 var time:float = 0
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9 #4
-	starcenter = st.generate_new_stars(rng)
+	var load_obj_szene:PackedScene = load("res://Scenes/GameObjects/SystemObjects/SystemObject.tscn")
 	
-	$Node2D.position = Vector2(500,500)
+	system = StarSystem.new(randi(),"TestSystem")
+	print(system)
+	
+	
+	for st in system.system_center["stars"]:
+		var ins := load_obj_szene.instantiate()
+		ins.representing_object = st
+		ins.scale = Vector2.ONE * 0.15
+		$SystemObjects.add_child(ins)
+	
+	
+	for pl in system.planets:
+		var ins := load_obj_szene.instantiate()
+		ins.representing_object = pl
+		ins.scale = Vector2.ONE * 0.05
+		$SystemObjects.add_child(ins)
+	
 
 
 func _process(delta: float) -> void:
-	time += delta * 5
+	time += delta * 1.0/365
 	
-	var fixed_points : Array = starcenter.get("fixedNodes",[])
-	var stars:Array = starcenter.get("stars",[])
-	
-	for i in fixed_points:
-		i.update_position(time)
-	
-	
-	for st in stars:
-		st.update_position(time)
-		$Node2D.get_child(st.star_index).position = st.system_position/1000 - Vector2(20,20)
-		match st.star_index:
-			0:
-				$Line2D.add_point($Node2D.get_child(st.star_index).global_position + Vector2(20,20))
-			1:
-				$Line2D2.add_point($Node2D.get_child(st.star_index).global_position + Vector2(20,20))
-			2:
-				$Line2D3.add_point($Node2D.get_child(st.star_index).global_position + Vector2(20,20))
-		
-		
-		
-		#print(i,stars[i].get_current_position(time))
+	system.update_entire_system(time)
+	for i in $SystemObjects.get_children():
+		i.update_position()

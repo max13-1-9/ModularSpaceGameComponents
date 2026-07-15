@@ -29,3 +29,9 @@ var LuminosityClass:LuminosityClasses
 var Luminosity:float # in solar equvalents
 var Temperature:float 
 var Radius:float #in solar eqivilents
+
+func _get_description()->String:
+	var value := obj_name + "  "
+	value += Startypes.keys()[BasicClass] + "  "
+	value += "%.2f" % [mass / Constants.SUN_MASS]
+	return value

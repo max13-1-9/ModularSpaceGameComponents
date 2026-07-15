@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://beouat6up5iun"]
+
+[ext_resource type="Script" uid="uid://b7gj7etd2udub" path="res://Scenes/GameObjects/SystemObjects/system_object.gd" id="1_f4cri"]
+
+[sub_resource type="Gradient" id="Gradient_vf237"]
+interpolation_mode = 1
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_f4cri"]
+gradient = SubResource("Gradient_vf237")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="SystemObject" type="Node2D" unique_id=128157498]
+script = ExtResource("1_f4cri")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=923600347]
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+texture = SubResource("GradientTexture2D_f4cri")

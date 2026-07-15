@@ -10,11 +10,11 @@ class_name StarGenerator
 @export var Startype_Values := {
 	Star.Startypes.CLASS_A:      0.01,
 	Star.Startypes.CLASS_F:      0.04,
-	Star.Startypes.CLASS_G:      0.12,
-	Star.Startypes.CLASS_K:      0.26,
-	Star.Startypes.WHITE_DWARF:  0.36,
-	Star.Startypes.CLASS_M:      0.85,
-	Star.Startypes.BROWN_DWARF:  0.98,
+	Star.Startypes.CLASS_G:      0.3,#0.12,
+	Star.Startypes.CLASS_K:      0.62,#0.26,
+	Star.Startypes.WHITE_DWARF:  0.70,#0.36,
+	Star.Startypes.CLASS_M:      0.88,#0.85,
+	Star.Startypes.BROWN_DWARF:  1.0,#0.98,
 	Star.Startypes.GIANT:        0.99,
 	Star.Startypes.SPECIAL:      1.00
 }
@@ -28,10 +28,10 @@ func _init() -> void:
 	var tab = UtilityFunctions.load_json("res://BackendObjects/Generators/Star/StarDatabase.json")
 	Star_values_table = tab.get("Startable")
 
-func get_base_stars(rng: RandomNumberGenerator) -> Array[Star]:
+func _get_base_stars(rng: RandomNumberGenerator) -> Array[Star]:
 
 	var primary := Star.new()
-	primary.BasicClass = get_matching_type(rng.randf())
+	primary.BasicClass = _get_matching_type(rng.randf())
 	primary.Specification_class = rng.randi_range(0, 9)
 
 	_apply_luminosity(primary, rng)
@@ -40,30 +40,27 @@ func get_base_stars(rng: RandomNumberGenerator) -> Array[Star]:
 
 	while stars.size() < max_stars_per_system:
 		if rng.randf() < 0.3:
-			stars.append(generate_secondary(primary, rng))
+			stars.append(_generate_secondary(primary, rng))
 		else:
 			break
 
 	return stars
 
-func generate_secondary(primary: Star, rng: RandomNumberGenerator) -> Star:
+func _generate_secondary(primary: Star, rng: RandomNumberGenerator) -> Star:
 
 	var star := Star.new()
 
-	# 20% identischer Typ
 	if rng.randf() < 0.2:
 
 		star.BasicClass = primary.BasicClass
 
 	else:
 
-		star.BasicClass = get_matching_type(rng.randf())
+		star.BasicClass = _get_matching_type(rng.randf())
 
-		# Giant darf nicht als Begleiter entstehen
 		if star.BasicClass == Star.Startypes.GIANT:
 			star.BasicClass = Star.Startypes.BROWN_DWARF
 
-		# Kein heißerer Stern als Primärstern
 		elif Startype_Values[star.BasicClass] < Startype_Values[primary.BasicClass]:
 			star.BasicClass = Star.Startypes.BROWN_DWARF
 
@@ -109,7 +106,7 @@ func _apply_luminosity(star: Star, rng: RandomNumberGenerator) -> void:
 		_:
 			star.LuminosityClass = Star.LuminosityClasses.V
 
-func get_matching_type(value: float) -> Star.Startypes:
+func _get_matching_type(value: float) -> Star.Startypes:
 
 	for type in Startype_Values.keys():
 		if value <= Startype_Values[type]:
@@ -118,21 +115,21 @@ func get_matching_type(value: float) -> Star.Startypes:
 	return Star.Startypes.CLASS_M
 
 func generate_new_stars(rng: RandomNumberGenerator) -> Dictionary[String,Array]:
-	var stars := get_base_stars(rng)
+	var stars := _get_base_stars(rng)
 	
 	#region base_generation
 	for st in stars:
-		st = determin_Luminosity(st)
+		st = _determin_Luminosity(st)
 		st.Luminosity *= rng.randfn(1,0.075)
 		
-		st = determin_Mass(st)
+		st = _determin_Mass(st)
 		st.mass *= rng.randfn(1,0.075) * Constants.SUN_MASS
 		
 		
-		st = determin_Temperature(st)
+		st = _determin_Temperature(st)
 		st.Temperature *= rng.randfn(1,0.075)
 		
-		st = determin_Radius(st)
+		st = _determin_Radius(st)
 		st.Radius *= rng.randfn(1,0.075)
 	
 	var starmass_sort := func(a,b)->bool:
@@ -146,52 +143,52 @@ func generate_new_stars(rng: RandomNumberGenerator) -> Dictionary[String,Array]:
 	
 	#endregion
 	if stars.size() == 1:
-		return {"stars": stars}
+		return {"stars": stars, "distances": [INF]}
 	
-	var star_system_dict : Dictionary[String,Array] = calculate_starsOrbits(rng,stars)
+	var star_system_dict : Dictionary[String,Array] = _calculate_starsOrbits(rng,stars)
 	
 	
 	return star_system_dict
 
 #region determin basic values
-func determin_Luminosity(star:Star)->Star:
+func _determin_Luminosity(star:Star)->Star:
 	if star.LuminosityClass == Star.LuminosityClasses.V:
 		match star.BasicClass:
 			Star.Startypes.CLASS_A:
-				star.Luminosity = relation_Luminosity(80, 0.22,star.Specification_class)
+				star.Luminosity = _relation_luminosity(80, 0.22,star.Specification_class)
 			Star.Startypes.CLASS_F:
-				star.Luminosity = relation_Luminosity(6.4, 0.145,star.Specification_class)
+				star.Luminosity = _relation_luminosity(6.4, 0.145,star.Specification_class)
 			Star.Startypes.CLASS_G:
-				star.Luminosity = relation_Luminosity(1.36, 0.145,star.Specification_class)
+				star.Luminosity = _relation_luminosity(1.36, 0.145,star.Specification_class)
 			Star.Startypes.CLASS_K:
-				star.Luminosity = relation_Luminosity(0.46, 0.15,star.Specification_class)
+				star.Luminosity = _relation_luminosity(0.46, 0.15,star.Specification_class)
 			Star.Startypes.CLASS_M:
-				star.Luminosity = relation_Luminosity(0.08, 0.5,star.Specification_class)
+				star.Luminosity = _relation_luminosity(0.08, 0.5,star.Specification_class)
 			Star.Startypes.BROWN_DWARF:
 				star.Luminosity = 0
 	elif star.LuminosityClass == Star.LuminosityClasses.IV:
 		match star.BasicClass:
 			Star.Startypes.CLASS_A:
-				star.Luminosity = relation_Luminosity(156,0.19,star.Specification_class)
+				star.Luminosity = _relation_luminosity(156,0.19,star.Specification_class)
 			Star.Startypes.CLASS_F:
-				star.Luminosity = relation_Luminosity(19,0.11,star.Specification_class)
+				star.Luminosity = _relation_luminosity(19,0.11,star.Specification_class)
 			Star.Startypes.CLASS_G:
-				star.Luminosity = relation_Luminosity(6.2,0.045,star.Specification_class)
+				star.Luminosity = _relation_luminosity(6.2,0.045,star.Specification_class)
 			Star.Startypes.CLASS_K:
 				star.Specification_class = 0
 				star.Luminosity = 4
 	elif star.LuminosityClass == Star.LuminosityClasses.III:
 		match star.BasicClass:
 			Star.Startypes.CLASS_A:
-				star.Luminosity = relation_Luminosity(280,0.15,star.Specification_class)
+				star.Luminosity = _relation_luminosity(280,0.15,star.Specification_class)
 			Star.Startypes.CLASS_F:
 				star.Luminosity = 45 + abs(star.LuminosityClass - 5) 
 			Star.Startypes.CLASS_G:
-				star.Luminosity = relation_Luminosity(50,-0.092,star.Specification_class)
+				star.Luminosity = _relation_luminosity(50,-0.092,star.Specification_class)
 			Star.Startypes.CLASS_K:
-				star.Luminosity = relation_Luminosity(120,-0.15,star.Specification_class)
+				star.Luminosity = _relation_luminosity(120,-0.15,star.Specification_class)
 			Star.Startypes.CLASS_M:
-				star.Luminosity = relation_MIII_Luminosity(470, star.Specification_class)
+				star.Luminosity = _relation_MIII_Luminosity(470, star.Specification_class)
 	else:
 		if star.BasicClass == Star.Startypes.SPECIAL:
 			star.Luminosity = 0
@@ -201,26 +198,26 @@ func determin_Luminosity(star:Star)->Star:
 	
 	return star
 
-func determin_Mass(star:Star)->Star:
+func _determin_Mass(star:Star)->Star:
 
 	if star.LuminosityClass == Star.LuminosityClasses.V:
 
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.mass = relation_Mass(3.0, 0.045, star.Specification_class)
+				star.mass = _relation_mass(3.0, 0.045, star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.mass = relation_Mass(1.6, 0.045, star.Specification_class)
+				star.mass = _relation_mass(1.6, 0.045, star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.mass = relation_Mass(1.08, 0.025, star.Specification_class)
+				star.mass = _relation_mass(1.08, 0.025, star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.mass = relation_Mass(0.82, 0.045, star.Specification_class)
+				star.mass = _relation_mass(0.82, 0.045, star.Specification_class)
 
 			Star.Startypes.CLASS_M:
-				star.mass = relation_Mass(0.46, 0.09, star.Specification_class)
+				star.mass = _relation_mass(0.46, 0.09, star.Specification_class)
 
 			Star.Startypes.BROWN_DWARF:
 				star.mass =  0.07 - 0.006 * star.Specification_class
@@ -229,34 +226,34 @@ func determin_Mass(star:Star)->Star:
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.mass = relation_Mass(4.5, 0.04, star.Specification_class)
+				star.mass = _relation_mass(4.5, 0.04, star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.mass = relation_Mass(2.5, 0.04, star.Specification_class)
+				star.mass = _relation_mass(2.5, 0.04, star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.mass = relation_Mass(2.4, 0.03, star.Specification_class)
+				star.mass = _relation_mass(2.4, 0.03, star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.mass = relation_Mass(1.7, 0.04, star.Specification_class)
+				star.mass = _relation_mass(1.7, 0.04, star.Specification_class)
 	elif star.LuminosityClass == Star.LuminosityClasses.III:
 
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.mass = relation_Mass(6.2, 0.04, star.Specification_class)
+				star.mass = _relation_mass(6.2, 0.04, star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.mass = relation_Mass(2.5, 0.04, star.Specification_class)
+				star.mass = _relation_mass(2.5, 0.04, star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.mass = relation_Mass(2.4, 0.04, star.Specification_class)
+				star.mass = _relation_mass(2.4, 0.04, star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.mass = relation_Mass(3.3, 0.08, star.Specification_class)
+				star.mass = _relation_mass(3.3, 0.08, star.Specification_class)
 
 			Star.Startypes.CLASS_M:
-				star.mass = relation_Mass(6.2, 0.06, star.Specification_class)
+				star.mass = _relation_mass(6.2, 0.06, star.Specification_class)
 	else:
 		if star.BasicClass == Star.Startypes.SPECIAL:
 			star.mass = INF
@@ -265,26 +262,26 @@ func determin_Mass(star:Star)->Star:
 
 	return star
 
-func determin_Temperature(star:Star)->Star:
+func _determin_Temperature(star:Star)->Star:
 
 	if star.LuminosityClass == Star.LuminosityClasses.V:
 
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.Temperature = relation_Temperature(10000,0.028,star.Specification_class)
+				star.Temperature = _relation_Temperature(10000,0.028,star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.Temperature = relation_Temperature(7500,0.025,star.Specification_class)
+				star.Temperature = _relation_Temperature(7500,0.025,star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.Temperature = relation_Temperature(6000,0.017,star.Specification_class)
+				star.Temperature = _relation_Temperature(6000,0.017,star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.Temperature = relation_Temperature(5000,0.03,star.Specification_class)
+				star.Temperature = _relation_Temperature(5000,0.03,star.Specification_class)
 
 			Star.Startypes.CLASS_M:
-				star.Temperature = relation_Temperature(3500,0.04,star.Specification_class)
+				star.Temperature = _relation_Temperature(3500,0.04,star.Specification_class)
 
 			Star.Startypes.BROWN_DWARF:
 				star.Temperature = 2200 * 0.85 ** star.Specification_class
@@ -294,16 +291,16 @@ func determin_Temperature(star:Star)->Star:
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.Temperature = relation_Temperature(9700,0.03,star.Specification_class)
+				star.Temperature = _relation_Temperature(9700,0.03,star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.Temperature = relation_Temperature(7300,0.025,star.Specification_class)
+				star.Temperature = _relation_Temperature(7300,0.025,star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.Temperature = relation_Temperature(5900,0.025,star.Specification_class)
+				star.Temperature = _relation_Temperature(5900,0.025,star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.Temperature = relation_Temperature(4700,0.035,star.Specification_class)
+				star.Temperature = _relation_Temperature(4700,0.035,star.Specification_class)
 
 
 	elif star.LuminosityClass == Star.LuminosityClasses.III:
@@ -311,42 +308,42 @@ func determin_Temperature(star:Star)->Star:
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.Temperature = relation_Temperature(9500,0.025,star.Specification_class)
+				star.Temperature = _relation_Temperature(9500,0.025,star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.Temperature = relation_Temperature(7200,0.02,star.Specification_class)
+				star.Temperature = _relation_Temperature(7200,0.02,star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.Temperature = relation_Temperature(5800,0.025,star.Specification_class)
+				star.Temperature = _relation_Temperature(5800,0.025,star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.Temperature = relation_Temperature(4500,0.04,star.Specification_class)
+				star.Temperature = _relation_Temperature(4500,0.04,star.Specification_class)
 
 			Star.Startypes.CLASS_M:
-				star.Temperature = relation_Temperature(3400,0.05,star.Specification_class)
+				star.Temperature = _relation_Temperature(3400,0.05,star.Specification_class)
 
 	return star
 
-func determin_Radius(star:Star)->Star:
+func _determin_Radius(star:Star)->Star:
 
 	if star.LuminosityClass == Star.LuminosityClasses.V:
 
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.Radius = relation_Radius(1.6,0.04,star.Specification_class)
+				star.Radius = _relation_Radius(1.6,0.04,star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.Radius = relation_Radius(1.5,0.035,star.Specification_class)
+				star.Radius = _relation_Radius(1.5,0.035,star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.Radius = relation_Radius(1.08,0.025,star.Specification_class)
+				star.Radius = _relation_Radius(1.08,0.025,star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.Radius = relation_Radius(0.9,0.03,star.Specification_class)
+				star.Radius = _relation_Radius(0.9,0.03,star.Specification_class)
 
 			Star.Startypes.CLASS_M:
-				star.Radius = relation_Radius(0.46,0.08,star.Specification_class)
+				star.Radius = _relation_Radius(0.46,0.08,star.Specification_class)
 
 			Star.Startypes.BROWN_DWARF:
 				star.Radius = 0.1
@@ -357,16 +354,16 @@ func determin_Radius(star:Star)->Star:
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.Radius = relation_Radius(4.0,0.04,star.Specification_class)
+				star.Radius = _relation_Radius(4.0,0.04,star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.Radius = relation_Radius(2.7,0.04,star.Specification_class)
+				star.Radius = _relation_Radius(2.7,0.04,star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.Radius = relation_Radius(2.4,0.04,star.Specification_class)
+				star.Radius = _relation_Radius(2.4,0.04,star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.Radius = relation_Radius(3.0,0.05,star.Specification_class)
+				star.Radius = _relation_Radius(3.0,0.05,star.Specification_class)
 
 
 	elif star.LuminosityClass == Star.LuminosityClasses.III:
@@ -374,19 +371,19 @@ func determin_Radius(star:Star)->Star:
 		match star.BasicClass:
 
 			Star.Startypes.CLASS_A:
-				star.Radius = relation_Radius(12,0.05,star.Specification_class)
+				star.Radius = _relation_Radius(12,0.05,star.Specification_class)
 
 			Star.Startypes.CLASS_F:
-				star.Radius = relation_Radius(6.2,0.06,star.Specification_class)
+				star.Radius = _relation_Radius(6.2,0.06,star.Specification_class)
 
 			Star.Startypes.CLASS_G:
-				star.Radius = relation_Radius(7.1,0.06,star.Specification_class)
+				star.Radius = _relation_Radius(7.1,0.06,star.Specification_class)
 
 			Star.Startypes.CLASS_K:
-				star.Radius = relation_Radius(20.4,0.12,star.Specification_class)
+				star.Radius = _relation_Radius(20.4,0.12,star.Specification_class)
 
 			Star.Startypes.CLASS_M:
-				star.Radius = relation_Radius(63,0.18,star.Specification_class)
+				star.Radius = _relation_Radius(63,0.18,star.Specification_class)
 
 	return star
 #endregion
@@ -394,7 +391,7 @@ func determin_Radius(star:Star)->Star:
 
 #region relation function
 
-func relation_Luminosity(basevalue:float, deviation:float, subclass:int)->float:
+func _relation_luminosity(basevalue:float, deviation:float, subclass:int)->float:
 
 	var complete_deviation = pow(1.0 - deviation, subclass)
 
@@ -402,7 +399,7 @@ func relation_Luminosity(basevalue:float, deviation:float, subclass:int)->float:
 
 
 
-func relation_MIII_Luminosity(basevalue:float, subclass:int)->float:
+func _relation_MIII_Luminosity(basevalue:float, subclass:int)->float:
 
 
 	var x := float(subclass) / 9.0
@@ -411,7 +408,7 @@ func relation_MIII_Luminosity(basevalue:float, subclass:int)->float:
 
 
 
-func relation_Mass(basevalue:float, deviation:float, subclass:int)->float:
+func _relation_mass(basevalue:float, deviation:float, subclass:int)->float:
 
 	var complete_deviation = pow(1.0 - deviation, subclass)
 
@@ -419,7 +416,7 @@ func relation_Mass(basevalue:float, deviation:float, subclass:int)->float:
 
 
 
-func relation_Temperature(basevalue:float, deviation:float, subclass:int)->float:
+func _relation_Temperature(basevalue:float, deviation:float, subclass:int)->float:
 
 	var complete_deviation = pow(1.0 - deviation, subclass)
 
@@ -427,14 +424,14 @@ func relation_Temperature(basevalue:float, deviation:float, subclass:int)->float
 
 
 
-func relation_Radius(basevalue:float, deviation:float, subclass:int)->float:
+func _relation_Radius(basevalue:float, deviation:float, subclass:int)->float:
 
 	var complete_deviation = pow(1.0 - deviation, subclass)
 
 	return basevalue * complete_deviation
 #endregion
 
-func calculate_starsOrbits(rng:RandomNumberGenerator,stars:Array[Star]) -> Dictionary[String,Array]:
+func _calculate_starsOrbits(rng:RandomNumberGenerator,stars:Array[Star]) -> Dictionary[String,Array]:
 	var A:Star = stars[0]
 	var B:Star = stars[1]
 	
@@ -475,9 +472,9 @@ func calculate_starsOrbits(rng:RandomNumberGenerator,stars:Array[Star]) -> Dicti
 	A.object_orbit = A_Orb
 	B.object_orbit = B_Orb
 	
-	
+	var min_d :float = mean_seperation_AB_pair * (1 - eccentricity_AB_pair)
 	if stars.size() == 2:
-		return {"stars":stars}
+		return {"stars":stars, "distances": [min_d,min_d]}
 	
 	
 	
@@ -491,7 +488,7 @@ func calculate_starsOrbits(rng:RandomNumberGenerator,stars:Array[Star]) -> Dicti
 	
 	if orbit_object_c == 2:
 		ecc_c = rng.randf()/2 + rng.randf()/10/(Constants.SUN_MASS)
-		mean_c = mean_seperation_AB_pair * 3 * sqrt(rng.randf_range(1,3.5))
+		mean_c = (1 + eccentricity_AB_pair) * mean_seperation_AB_pair * 3 * sqrt(rng.randf_range(1,3.5))
 		orb_period_c = (mean_c**3 / ((A_mass + B_mass + stars[2].mass)/(Constants.SUN_MASS)))**0.5
 		stars[2].object_orbit = Orbit.new(rng,mean_c * Constants.AU_IN_GAME_UNITS,ecc_c,orb_period_c * 365.25)
 		return {"stars":stars}
@@ -528,5 +525,7 @@ func calculate_starsOrbits(rng:RandomNumberGenerator,stars:Array[Star]) -> Dicti
 		center_star.object_orbit = center_Orb
 		new_star.object_orbit = new_Orb
 		
-		return {"stars":stars, "fixedNodes": [sub_orbit_center]}
+		var distances := [min_d,min_d,mean_c * (1 - ecc_c)]
+		distances[orbit_object_c] = mean_c * (1 - ecc_c)
+		return {"stars":stars, "fixedNodes": [sub_orbit_center],"distances": distances}
 		
